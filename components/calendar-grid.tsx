@@ -53,7 +53,7 @@ export function CalendarGrid({
   if (habits.length === 0) {
     return (
       <View style={styles.emptyWrap}>
-        <Text style={[styles.empty, { color: c.tabIconDefault }]}>Add habits in Settings</Text>
+        <Text style={[styles.empty, { color: c.textSecondary }]}>Add habits in Settings</Text>
       </View>
     );
   }
@@ -62,12 +62,12 @@ export function CalendarGrid({
     <ScrollView horizontal contentContainerStyle={styles.scrollContent}>
       <View style={styles.grid}>
         {/* Header row: empty corner + day headers */}
-        <View style={[styles.headerRow, { borderColor: c.border, backgroundColor: c.card }]}>
-          <View style={[styles.cornerCell, { borderColor: c.border }]}>
+        <View style={[styles.headerRow, { borderColor: c.cardBorder, backgroundColor: c.card }]}>
+          <View style={[styles.cornerCell, { borderColor: c.cardBorder }]}>
             <Text style={[styles.cornerText, { color: c.text }]}>My Habits</Text>
           </View>
           {dayLabels.map(({ date, short, num }) => (
-            <View key={date} style={[styles.dayHeaderCell, { borderColor: c.border }]}>
+            <View key={date} style={[styles.dayHeaderCell, { borderColor: c.cardBorder }]}>
               <Text style={[styles.dayShort, { color: c.text }]}>{short}</Text>
               <Text style={[styles.dayNum, { color: c.text }]}>{num}</Text>
             </View>
@@ -76,7 +76,7 @@ export function CalendarGrid({
         {/* Habit rows */}
         {habits.map((habit) => (
           <View key={habit.id} style={styles.habitRow}>
-            <View style={[styles.habitLabelCell, { borderColor: c.border, backgroundColor: c.card }]}>
+            <View style={[styles.habitLabelCell, { borderColor: c.cardBorder, backgroundColor: c.card }]}>
               <Text style={[styles.emoji, { color: c.text }]}>{habit.emoji ?? '•'}</Text>
               <Text style={[styles.habitName, { color: c.text }]} numberOfLines={1}>
                 {habit.name}
@@ -90,7 +90,7 @@ export function CalendarGrid({
                   key={date}
                   style={({ pressed }) => [
                     styles.cell,
-                    { borderColor: c.border, backgroundColor: c.grid },
+                    { borderColor: c.cardBorder, backgroundColor: c.background },
                     pressed && styles.cellPressed,
                   ]}
                   onPress={() => onToggle(habit.id, date, !completed)}
@@ -104,32 +104,32 @@ export function CalendarGrid({
           </View>
         ))}
         {/* Progress row */}
-        <View style={[styles.statsRow, { borderColor: c.border, backgroundColor: c.card }]}>
-          <View style={[styles.cornerCell, { borderColor: c.border }]}>
+        <View style={[styles.statsRow, { borderColor: c.cardBorder, backgroundColor: c.card }]}>
+          <View style={[styles.cornerCell, { borderColor: c.cardBorder }]}>
             <Text style={[styles.statsLabel, { color: c.text }]}>Progress</Text>
           </View>
           {dailyStats.map((s) => (
-            <View key={s.date} style={[styles.statsCell, { borderColor: c.border }]}>
+            <View key={s.date} style={[styles.statsCell, { borderColor: c.cardBorder }]}>
               <Text style={[styles.statsPct, { color: c.text }]}>{s.percent}%</Text>
             </View>
           ))}
         </View>
-        <View style={[styles.statsRow, { borderColor: c.border, backgroundColor: c.card }]}>
-          <View style={[styles.cornerCell, { borderColor: c.border }]}>
+        <View style={[styles.statsRow, { borderColor: c.cardBorder, backgroundColor: c.card }]}>
+          <View style={[styles.cornerCell, { borderColor: c.cardBorder }]}>
             <Text style={[styles.statsLabel, { color: c.text }]}>Done</Text>
           </View>
           {dailyStats.map((s) => (
-            <View key={s.date} style={[styles.statsCell, { borderColor: c.border }]}>
+            <View key={s.date} style={[styles.statsCell, { borderColor: c.cardBorder }]}>
               <Text style={[styles.statsNum, { color: c.text }]}>{s.done}</Text>
             </View>
           ))}
         </View>
-        <View style={[styles.statsRow, { borderColor: c.border, backgroundColor: c.card }]}>
-          <View style={[styles.cornerCell, { borderColor: c.border }]}>
+        <View style={[styles.statsRow, { borderColor: c.cardBorder, backgroundColor: c.card }]}>
+          <View style={[styles.cornerCell, { borderColor: c.cardBorder }]}>
             <Text style={[styles.statsLabel, { color: c.text }]}>Not Done</Text>
           </View>
           {dailyStats.map((s) => (
-            <View key={s.date} style={[styles.statsCell, { borderColor: c.border }]}>
+            <View key={s.date} style={[styles.statsCell, { borderColor: c.cardBorder }]}>
               <Text style={[styles.statsNum, { color: c.text }]}>{s.notDone}</Text>
             </View>
           ))}

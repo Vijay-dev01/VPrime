@@ -8,6 +8,7 @@ import { useUIStore } from '@/lib/stores/ui-store';
 import { getMonthRange, getWeekRange } from '@/lib/utils/progress';
 import { ProgressBar } from '@/components/progress-bar';
 import { WeeklyChart, type DayDatum } from '@/components/weekly-chart';
+import { Card } from '@/components/Card';
 import { getHabitStreak } from '@/lib/utils/streaks';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
@@ -24,7 +25,7 @@ export default function AnalysisScreen() {
   const { completions } = useCompletions(habits.map((h) => h.id), monthStart, monthEnd);
 
   const totalCompleted = useMemo(() => {
-    return completions.filter((c) => c.completed).length;
+    return completions.filter((co) => co.completed).length;
   }, [completions]);
 
   const totalPossible = useMemo(() => {
@@ -48,7 +49,7 @@ export default function AnalysisScreen() {
     const dayNames = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
     return dates.map((d) => {
       const date = new Date(d + 'T12:00:00');
-      const count = completions.filter((c) => c.completion_date === d && c.completed).length;
+      const count = completions.filter((co) => co.completion_date === d && co.completed).length;
       return {
         label: dayNames[date.getDay()],
         value: count,
@@ -61,7 +62,7 @@ export default function AnalysisScreen() {
     return goals.map((g) => {
       const habit = habits.find((h) => h.id === g.habit_id);
       const actual = completions.filter(
-        (c) => c.habit_id === g.habit_id && c.completed && c.completion_date >= g.period_start && c.completion_date <= monthEnd
+        (co) => co.habit_id === g.habit_id && co.completed && co.completion_date >= g.period_start && co.completion_date <= monthEnd
       ).length;
       return {
         ...g,
@@ -74,38 +75,40 @@ export default function AnalysisScreen() {
 
   const streaksByHabit = useMemo(() => {
     return habits.map((h) => {
-      const habitCompletions = completions.filter((c) => c.habit_id === h.id);
+      const habitCompletions = completions.filter((co) => co.habit_id === h.id);
       const streak = getHabitStreak(habitCompletions, selectedDate);
       return { habit: h, streak };
     });
   }, [habits, completions, selectedDate]);
 
   return (
-    <ScrollView style={[styles.container, { backgroundColor: c.background }]} contentContainerStyle={styles.content}>
+    <ScrollView style={[styles.container, { backgroundColor: c.background }]} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <Text style={[styles.sectionTitle, { color: c.text }]}>Overview</Text>
-      <View style={[styles.card, { backgroundColor: c.card, borderColor: c.border }]}>
-        <Text style={[styles.label, { color: c.tabIconDefault }]}>Completed habits</Text>
+      <Card>
+        <Text style={[styles.label, { color: c.textSecondary }]}>Completed habits</Text>
         <Text style={[styles.bigNumber, { color: c.text }]}>{totalCompleted}</Text>
-        <Text style={[styles.label, { color: c.tabIconDefault }]}>Progress in %</Text>
+        <Text style={[styles.label, { color: c.textSecondary }]}>Progress</Text>
         <Text style={[styles.percent, { color: c.text }]}>{overallPercent}%</Text>
-        <ProgressBar percent={overallPercent} height={12} />
-      </View>
+        <ProgressBar percent={overallPercent} height={10} />
+      </Card>
 
       <Text style={[styles.sectionTitle, { color: c.text }]}>This week</Text>
-      <WeeklyChart data={weekChartData} title="Completions per day" height={180} />
+      <Card>
+        <WeeklyChart data={weekChartData} title="Completions per day" height={180} />
+      </Card>
 
       {goalsWithActual.length > 0 && (
         <>
           <Text style={[styles.sectionTitle, { color: c.text }]}>Goals vs Actual</Text>
-          <View style={[styles.card, { backgroundColor: c.card, borderColor: c.border }]}>
-            <View style={[styles.tableRow, styles.tableHeader, { borderColor: c.border }]}>
+          <Card>
+            <View style={[styles.tableRow, styles.tableHeader, { borderBottomColor: c.border }]}>
               <Text style={[styles.tableCell, styles.tableHeaderText, { color: c.text }]}>Habit</Text>
               <Text style={[styles.tableCellSmall, styles.tableHeaderText, { color: c.text }]}>Goal</Text>
               <Text style={[styles.tableCellSmall, styles.tableHeaderText, { color: c.text }]}>Actual</Text>
               <Text style={[styles.tableCellProgress, styles.tableHeaderText, { color: c.text }]}>Progress</Text>
             </View>
             {goalsWithActual.map((g) => (
-              <View key={g.id} style={[styles.tableRow, { borderColor: c.border }]}>
+              <View key={g.id} style={[styles.tableRow, { borderBottomColor: c.border }]}>
                 <Text style={[styles.tableCell, { color: c.text }]} numberOfLines={1}>
                   {g.habitName}
                 </Text>
@@ -116,18 +119,18 @@ export default function AnalysisScreen() {
                 </View>
               </View>
             ))}
-          </View>
+          </Card>
         </>
       )}
 
       <Text style={[styles.sectionTitle, { color: c.text }]}>Streaks</Text>
-      <View style={[styles.card, { backgroundColor: c.card, borderColor: c.border }]}>
+      <Card>
         {streaksByHabit.length === 0 ? (
-          <Text style={[styles.muted, { color: c.tabIconDefault }]}>Complete habits to see streaks</Text>
+          <Text style={[styles.muted, { color: c.textSecondary }]}>Complete habits to see streaks</Text>
         ) : (
           streaksByHabit.map(({ habit, streak }) => (
-            <View key={habit.id} style={[styles.streakRow, { borderColor: c.border }]}>
-              <Text style={[styles.streakEmoji, { color: c.text }]}>{habit.emoji ?? '•'}</Text>
+            <View key={habit.id} style={[styles.streakRow, { borderBottomColor: c.border }]}>
+              <Text style={styles.streakEmoji}>{habit.emoji ?? '•'}</Text>
               <Text style={[styles.streakName, { color: c.text }]} numberOfLines={1}>
                 {habit.name}
               </Text>
@@ -135,26 +138,20 @@ export default function AnalysisScreen() {
             </View>
           ))
         )}
-      </View>
+      </Card>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { padding: 16, paddingBottom: 32 },
-  sectionTitle: { fontSize: 18, fontWeight: '600', marginBottom: 10 },
-  card: {
-    padding: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    marginBottom: 16,
-  },
-  label: { fontSize: 12, marginBottom: 4 },
-  bigNumber: { fontSize: 28, fontWeight: '700', marginBottom: 8 },
-  percent: { fontSize: 16, marginBottom: 6 },
-  muted: { fontSize: 14 },
-  tableRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderBottomWidth: 1 },
+  content: { padding: 20, paddingBottom: 40 },
+  sectionTitle: { fontSize: 18, fontWeight: '700', marginBottom: 12, marginTop: 8 },
+  label: { fontSize: 13, fontWeight: '500', marginBottom: 4 },
+  bigNumber: { fontSize: 32, fontWeight: '800', marginBottom: 8 },
+  percent: { fontSize: 18, fontWeight: '600', marginBottom: 8 },
+  muted: { fontSize: 15 },
+  tableRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth },
   tableHeader: { borderBottomWidth: 2 },
   tableCell: { flex: 1, fontSize: 14 },
   tableCellSmall: { width: 48, fontSize: 14, textAlign: 'center' },
@@ -163,10 +160,10 @@ const styles = StyleSheet.create({
   streakRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 10,
-    borderBottomWidth: 1,
+    paddingVertical: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  streakEmoji: { fontSize: 18, marginRight: 8 },
-  streakName: { flex: 1, fontSize: 15 },
-  streakNum: { fontSize: 14, fontWeight: '600' },
+  streakEmoji: { fontSize: 20, marginRight: 10 },
+  streakName: { flex: 1, fontSize: 16 },
+  streakNum: { fontSize: 15, fontWeight: '600' },
 });

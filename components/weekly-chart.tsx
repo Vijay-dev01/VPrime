@@ -33,7 +33,7 @@ export function WeeklyChart({ data, title, height = 200 }: WeeklyChartProps) {
     return (
       <View style={[styles.wrap, { height }]}>
         {title && <Text style={[styles.title, { color: c.text }]}>{title}</Text>}
-        <Text style={[styles.empty, { color: c.tabIconDefault }]}>No data</Text>
+        <Text style={[styles.empty, { color: c.textSecondary }]}>No data</Text>
       </View>
     );
   }
@@ -50,8 +50,8 @@ export function WeeklyChart({ data, title, height = 200 }: WeeklyChartProps) {
         hideRules
         xAxisColor={c.border}
         yAxisColor={c.border}
-        yAxisTextStyle={{ color: c.tabIconDefault, fontSize: 10 }}
-        xAxisLabelTextStyle={{ color: c.tabIconDefault, fontSize: 10 }}
+        yAxisTextStyle={{ color: c.textSecondary, fontSize: 10 }}
+        xAxisLabelTextStyle={{ color: c.textSecondary, fontSize: 10 }}
         noOfSections={4}
         maxValue={Math.max(1, ...data.map((d) => d.value)) + 1}
         height={height}

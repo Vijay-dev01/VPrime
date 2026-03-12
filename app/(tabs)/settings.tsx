@@ -14,10 +14,10 @@ import { useAuth } from '@/lib/auth-context';
 import { useHabits } from '@/lib/hooks/use-habits';
 import { useGoals } from '@/lib/hooks/use-goals';
 import { scheduleHabitReminder, cancelHabitReminder } from '@/lib/notifications';
+import { Card } from '@/components/Card';
 import Colors from '@/constants/Colors';
+import { HABIT_ICONS } from '@/constants/habitIcons';
 import { useColorScheme } from '@/components/useColorScheme';
-
-const EMOJI_OPTIONS = ['⏰', '🏃', '🚫', '🌱', '❌', '🎯', '🚿', '📖', '💪', '📝', '•'];
 
 export default function SettingsScreen() {
   const scheme = useColorScheme();
@@ -133,52 +133,71 @@ export default function SettingsScreen() {
   };
 
   return (
-    <ScrollView style={[styles.container, { backgroundColor: c.background }]} contentContainerStyle={styles.content}>
+    <ScrollView style={[styles.container, { backgroundColor: c.background }]} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <Text style={[styles.sectionTitle, { color: c.text }]}>Profile</Text>
-      <View style={[styles.card, { backgroundColor: c.card, borderColor: c.border }]}>
+      <Card>
         <Text style={[styles.email, { color: c.text }]}>{user?.email ?? '—'}</Text>
-        <Pressable style={[styles.button, styles.buttonOutline, { borderColor: c.tint }]} onPress={handleSignOut}>
+        <Pressable style={({ pressed }) => [styles.button, styles.buttonOutline, { borderColor: c.tint }, pressed && { opacity: 0.9 }]} onPress={handleSignOut}>
           <Text style={[styles.buttonTextOutline, { color: c.tint }]}>Sign out</Text>
         </Pressable>
-      </View>
+      </Card>
 
       <Text style={[styles.sectionTitle, { color: c.text }]}>My Habits</Text>
-      <View style={[styles.addRow, { borderColor: c.border }]}>
+      <Card>
+        <Text style={[styles.inputLabel, { color: c.textSecondary }]}>Habit name</Text>
         <TextInput
-          style={[styles.input, { color: c.text, borderColor: c.border, backgroundColor: c.card }]}
-          placeholder="Habit name"
-          placeholderTextColor={c.tabIconDefault}
+          style={[styles.input, { color: c.text, borderColor: c.border, backgroundColor: c.background }]}
+          placeholder="e.g. Morning run, Read 30 min"
+          placeholderTextColor={c.textSecondary}
           value={newName}
           onChangeText={setNewName}
           editable={!adding}
         />
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.emojiRow}>
-          {EMOJI_OPTIONS.map((em) => (
-            <Pressable
-              key={em}
-              onPress={() => setNewEmoji(newEmoji === em ? null : em)}
-              style={[styles.emojiBtn, newEmoji === em && { backgroundColor: c.tint }]}
-            >
-              <Text style={styles.emojiText}>{em}</Text>
-            </Pressable>
-          ))}
+        <Text style={[styles.inputLabel, { color: c.textSecondary }]}>Choose icon</Text>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.emojiRowContent}
+          style={styles.emojiRow}
+        >
+          {HABIT_ICONS.map((em) => {
+            const isNone = em === '•';
+            const isSelected = isNone ? newEmoji === null : newEmoji === em;
+            return (
+              <Pressable
+                key={em}
+                onPress={() => setNewEmoji(isNone ? null : (isSelected ? null : em))}
+                style={[
+                  styles.emojiBtn,
+                  { borderColor: c.border },
+                  isSelected && { backgroundColor: c.tint, borderColor: c.tint },
+                ]}
+              >
+                <Text style={[isNone ? styles.emojiNoneText : styles.emojiText, { color: isNone ? c.textSecondary : undefined }, isSelected && !isNone && { opacity: 1 }]}>
+                  {isNone ? '—' : em}
+                </Text>
+              </Pressable>
+            );
+          })}
         </ScrollView>
         <Pressable
-          style={[styles.addBtn, { backgroundColor: c.tint }]}
+          style={({ pressed }) => [styles.addBtn, { backgroundColor: c.tint }, pressed && { opacity: 0.9 }]}
           onPress={handleAdd}
           disabled={adding || !newName.trim()}
         >
-          <Text style={styles.addBtnText}>{adding ? '...' : 'Add'}</Text>
+          <Text style={styles.addBtnText}>{adding ? '...' : 'Add habit'}</Text>
         </Pressable>
-      </View>
+      </Card>
 
       {loading ? (
         <ActivityIndicator size="small" color={c.tint} style={styles.loader} />
       ) : habits.length === 0 ? (
-        <Text style={[styles.muted, { color: c.tabIconDefault }]}>No habits yet. Add one above.</Text>
+        <Card>
+          <Text style={[styles.muted, { color: c.textSecondary }]}>No habits yet. Add one above.</Text>
+        </Card>
       ) : (
         habits.map((habit) => (
-          <View key={habit.id} style={[styles.habitRow, { backgroundColor: c.card, borderColor: c.border }]}>
+          <Card key={habit.id} style={styles.habitCard}>
             {editingId === habit.id ? (
               <>
                 <TextInput
@@ -190,13 +209,13 @@ export default function SettingsScreen() {
                 <Pressable onPress={handleSaveEdit} style={[styles.iconBtn, { backgroundColor: c.progress }]}>
                   <Text style={styles.iconText}>✓</Text>
                 </Pressable>
-                <Pressable onPress={() => setEditingId(null)} style={[styles.iconBtn, { backgroundColor: c.tabIconDefault }]}>
+                <Pressable onPress={() => setEditingId(null)} style={[styles.iconBtn, { backgroundColor: c.textSecondary }]}>
                   <Text style={styles.iconText}>✕</Text>
                 </Pressable>
               </>
             ) : (
               <>
-                <Text style={[styles.habitEmoji, { color: c.text }]}>{habit.emoji ?? '•'}</Text>
+                <Text style={styles.habitEmoji}>{habit.emoji ?? '•'}</Text>
                 <Text style={[styles.habitName, { color: c.text }]} numberOfLines={1}>
                   {habit.name}
                 </Text>
@@ -204,14 +223,14 @@ export default function SettingsScreen() {
                   <Text style={[styles.link, { color: c.tint }]}>Edit</Text>
                 </Pressable>
                 <Pressable onPress={() => handleDelete(habit.id, habit.name)}>
-                  <Text style={[styles.link, { color: '#dc2626' }]}>Delete</Text>
+                  <Text style={[styles.link, { color: c.error }]}>Delete</Text>
                 </Pressable>
-                <View style={[styles.goalRow, { borderTopColor: c.border }]}>
-                  <Text style={[styles.goalLabel, { color: c.tabIconDefault }]}>Monthly goal:</Text>
+                <View style={[styles.goalRow, { borderTopColor: c.cardBorder }]}>
+                  <Text style={[styles.goalLabel, { color: c.textSecondary }]}>Monthly goal:</Text>
                   <TextInput
                     style={[styles.goalInput, { color: c.text, borderColor: c.border }]}
                     placeholder="e.g. 30"
-                    placeholderTextColor={c.tabIconDefault}
+                    placeholderTextColor={c.textSecondary}
                     keyboardType="number-pad"
                     value={goalInputs[habit.id] ?? ''}
                     onChangeText={(t) => setGoalInputs((prev) => ({ ...prev, [habit.id]: t }))}
@@ -223,12 +242,12 @@ export default function SettingsScreen() {
                     <Text style={styles.goalBtnText}>Set</Text>
                   </Pressable>
                 </View>
-                <View style={[styles.goalRow, { borderTopColor: c.border }]}>
-                  <Text style={[styles.goalLabel, { color: c.tabIconDefault }]}>Remind at:</Text>
+                <View style={[styles.goalRow, { borderTopColor: c.cardBorder }]}>
+                  <Text style={[styles.goalLabel, { color: c.textSecondary }]}>Remind at:</Text>
                   <TextInput
                     style={[styles.goalInput, { color: c.text, borderColor: c.border }]}
                     placeholder="09:00"
-                    placeholderTextColor={c.tabIconDefault}
+                    placeholderTextColor={c.textSecondary}
                     value={reminderInputs[habit.id] ?? habit.target_time ?? ''}
                     onChangeText={(t) => setReminderInputs((prev) => ({ ...prev, [habit.id]: t }))}
                   />
@@ -239,14 +258,14 @@ export default function SettingsScreen() {
                     <Text style={styles.goalBtnText}>Set</Text>
                   </Pressable>
                   {habit.target_time && (
-                    <Pressable style={[styles.goalBtn, { backgroundColor: c.tabIconDefault, marginLeft: 4 }]} onPress={() => clearReminder(habit.id)}>
+                    <Pressable style={[styles.goalBtn, { backgroundColor: c.textSecondary, marginLeft: 4 }]} onPress={() => clearReminder(habit.id)}>
                       <Text style={styles.goalBtnText}>Clear</Text>
                     </Pressable>
                   )}
                 </View>
               </>
             )}
-          </View>
+          </Card>
         ))
       )}
     </ScrollView>
@@ -255,54 +274,56 @@ export default function SettingsScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { padding: 16, paddingBottom: 32 },
-  sectionTitle: { fontSize: 18, fontWeight: '600', marginBottom: 10 },
-  card: { padding: 16, borderRadius: 12, borderWidth: 1, marginBottom: 16 },
-  email: { fontSize: 16, marginBottom: 12 },
-  button: { paddingVertical: 10, borderRadius: 8, alignItems: 'center' },
-  buttonOutline: { borderWidth: 1 },
+  content: { padding: 20, paddingBottom: 40 },
+  sectionTitle: { fontSize: 18, fontWeight: '700', marginBottom: 12, marginTop: 8 },
+  email: { fontSize: 16, marginBottom: 14 },
+  button: { paddingVertical: 12, borderRadius: 12, alignItems: 'center' },
+  buttonOutline: { borderWidth: 2 },
   buttonTextOutline: { fontSize: 16, fontWeight: '600' },
-  addRow: {
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 16,
-  },
   input: {
     borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
     fontSize: 16,
-    marginBottom: 10,
+    marginBottom: 16,
   },
+  inputLabel: {
+    fontSize: 13,
+    fontWeight: '600',
+    marginBottom: 6,
+  },
+  emojiRowContent: { paddingVertical: 4 },
+  emojiRow: { marginBottom: 16, maxHeight: 52 },
+  emojiBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    borderWidth: 2,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 10,
+  },
+  emojiText: { fontSize: 22 },
+  emojiNoneText: { fontSize: 14, fontWeight: '600' },
   inputSmall: {
     flex: 1,
     borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    fontSize: 14,
-    marginRight: 8,
-  },
-  emojiRow: { marginBottom: 10, maxHeight: 44 },
-  emojiBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 8,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 8,
-  },
-  emojiText: { fontSize: 18 },
-  addBtn: {
+    borderRadius: 10,
+    paddingHorizontal: 12,
     paddingVertical: 10,
-    borderRadius: 8,
+    fontSize: 15,
+    marginRight: 8,
+  },
+  addBtn: {
+    paddingVertical: 12,
+    borderRadius: 12,
     alignItems: 'center',
   },
-  addBtnText: { color: '#fff', fontWeight: '600' },
+  addBtnText: { color: '#fff', fontWeight: '600', fontSize: 15 },
   loader: { marginVertical: 24 },
-  muted: { fontSize: 14, marginBottom: 16 },
+  muted: { fontSize: 15 },
+  habitCard: { marginBottom: 12 },
   habitRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -311,21 +332,21 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     marginBottom: 8,
   },
-  habitEmoji: { fontSize: 18, marginRight: 8 },
-  habitName: { flex: 1, fontSize: 16 },
-  link: { fontSize: 14, marginLeft: 12 },
+  habitEmoji: { fontSize: 20, marginRight: 10 },
+  habitName: { flex: 1, fontSize: 16, fontWeight: '500' },
+  link: { fontSize: 14, marginLeft: 12, fontWeight: '500' },
   iconBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
+    width: 36,
+    height: 36,
+    borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',
     marginLeft: 8,
   },
   iconText: { color: '#fff', fontSize: 14 },
-  goalRow: { flexDirection: 'row', alignItems: 'center', marginTop: 8, paddingTop: 8, borderTopWidth: 1 },
-  goalLabel: { fontSize: 12, marginRight: 8 },
-  goalInput: { width: 56, borderWidth: 1, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4, fontSize: 14 },
-  goalBtn: { marginLeft: 8, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 6 },
+  goalRow: { flexDirection: 'row', alignItems: 'center', marginTop: 12, paddingTop: 12, borderTopWidth: 1 },
+  goalLabel: { fontSize: 13, marginRight: 8 },
+  goalInput: { width: 60, borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, fontSize: 14 },
+  goalBtn: { marginLeft: 8, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 8 },
   goalBtnText: { color: '#fff', fontSize: 12, fontWeight: '600' },
 });

@@ -1,11 +1,12 @@
 import { useMemo } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, Pressable, View } from 'react-native';
 import { useAuth } from '@/lib/auth-context';
 import { useHabits } from '@/lib/hooks/use-habits';
 import { useCompletions } from '@/lib/hooks/use-completions';
 import { useUIStore } from '@/lib/stores/ui-store';
 import { getWeekRange, getMonthRange } from '@/lib/utils/progress';
 import { CalendarGrid } from '@/components/calendar-grid';
+import { Card } from '@/components/Card';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 
@@ -13,7 +14,7 @@ export default function CalendarScreen() {
   const scheme = useColorScheme();
   const c = Colors[scheme];
   const { user } = useAuth();
-  const { selectedDate, viewMode, setSelectedDate, setViewMode } = useUIStore();
+  const { selectedDate, viewMode, setViewMode } = useUIStore();
   const { habits, loading } = useHabits(user?.id);
 
   const { startDate, endDate } = useMemo(() => {
@@ -36,36 +37,37 @@ export default function CalendarScreen() {
   }, [startDate, endDate, viewMode]);
 
   return (
-    <ScrollView style={[styles.container, { backgroundColor: c.background }]} contentContainerStyle={styles.content}>
-      <View style={[styles.header, { borderColor: c.border }]}>
+    <ScrollView style={[styles.container, { backgroundColor: c.background }]} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <View style={styles.header}>
         <Text style={[styles.title, { color: c.text }]}>{weekLabel}</Text>
-        <View style={styles.toggle}>
-          <Text
-            style={[styles.toggleText, viewMode === 'week' && styles.toggleActive, { color: c.text }]}
+        <View style={[styles.toggleGroup, { backgroundColor: c.card, borderColor: c.cardBorder }]}>
+          <Pressable
             onPress={() => setViewMode('week')}
+            style={[styles.toggleBtn, viewMode === 'week' && { backgroundColor: c.tint }]}
           >
-            Week
-          </Text>
-          <Text style={[styles.toggleText, { color: c.tabIconDefault }]}> | </Text>
-          <Text
-            style={[styles.toggleText, viewMode === 'month' && styles.toggleActive, { color: c.text }]}
+            <Text style={[styles.toggleText, { color: viewMode === 'week' ? '#fff' : c.textSecondary }]}>Week</Text>
+          </Pressable>
+          <Pressable
             onPress={() => setViewMode('month')}
+            style={[styles.toggleBtn, viewMode === 'month' && { backgroundColor: c.tint }]}
           >
-            Month
-          </Text>
+            <Text style={[styles.toggleText, { color: viewMode === 'month' ? '#fff' : c.textSecondary }]}>Month</Text>
+          </Pressable>
         </View>
       </View>
 
       {loading ? (
-        <Text style={[styles.muted, { color: c.tabIconDefault }]}>Loading...</Text>
+        <Text style={[styles.muted, { color: c.textSecondary }]}>Loading...</Text>
       ) : (
-        <CalendarGrid
-          habits={habits}
-          completions={completions}
-          startDate={startDate}
-          endDate={endDate}
-          onToggle={(habitId, date, completed) => setCompleted(habitId, date, completed)}
-        />
+        <Card noPadding>
+          <CalendarGrid
+            habits={habits}
+            completions={completions}
+            startDate={startDate}
+            endDate={endDate}
+            onToggle={(habitId, date, completed) => setCompleted(habitId, date, completed)}
+          />
+        </Card>
       )}
     </ScrollView>
   );
@@ -73,18 +75,24 @@ export default function CalendarScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { padding: 16, paddingBottom: 32 },
+  content: { padding: 20, paddingBottom: 40 },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
+    marginBottom: 16,
   },
-  title: { fontSize: 18, fontWeight: '600' },
-  toggle: { flexDirection: 'row' },
-  toggleText: { fontSize: 14 },
-  toggleActive: { fontWeight: '700' },
+  title: { fontSize: 22, fontWeight: '700', letterSpacing: -0.5 },
+  toggleGroup: {
+    flexDirection: 'row',
+    borderRadius: 12,
+    borderWidth: 1,
+    overflow: 'hidden',
+  },
+  toggleBtn: {
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+  },
+  toggleText: { fontSize: 14, fontWeight: '600' },
   muted: { padding: 24, textAlign: 'center' },
 });

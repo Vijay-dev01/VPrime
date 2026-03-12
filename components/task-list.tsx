@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import type { Task } from '@/lib/database.types';
+import { Card } from '@/components/Card';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 
@@ -47,12 +48,12 @@ export function TaskList({ tasks, loading, onToggle, onDelete, onAdd }: TaskList
   }
 
   return (
-    <View style={styles.container}>
+    <Card>
       <View style={styles.addRow}>
         <TextInput
-          style={[styles.input, { color: c.text, borderColor: c.border, backgroundColor: c.card }]}
+          style={[styles.input, { color: c.text, borderColor: c.border, backgroundColor: c.background }]}
           placeholder="New task..."
-          placeholderTextColor={c.tabIconDefault}
+          placeholderTextColor={c.textSecondary}
           value={newTitle}
           onChangeText={setNewTitle}
           onSubmitEditing={handleAdd}
@@ -60,7 +61,7 @@ export function TaskList({ tasks, loading, onToggle, onDelete, onAdd }: TaskList
         />
         <Pressable
           onPress={handleAdd}
-          style={[styles.addBtn, { backgroundColor: c.tint }]}
+          style={({ pressed }) => [styles.addBtn, { backgroundColor: c.tint }, pressed && { opacity: 0.9 }]}
           disabled={adding || !newTitle.trim()}
         >
           <Text style={styles.addBtnText}>Add</Text>
@@ -68,17 +69,18 @@ export function TaskList({ tasks, loading, onToggle, onDelete, onAdd }: TaskList
       </View>
       <FlatList
         data={tasks}
+        scrollEnabled={false}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
-          <View style={[styles.taskRow, { borderColor: c.border }]}>
-            <Pressable
-              onPress={() => onToggle(item.id, !item.completed)}
-              style={styles.checkbox}
-            >
+          <Pressable
+            onPress={() => onToggle(item.id, !item.completed)}
+            style={({ pressed }) => [styles.taskRow, pressed && { opacity: 0.8 }]}
+          >
+            <View style={[styles.checkboxOuter, { borderColor: item.completed ? c.tint : c.border }]}>
               <View style={[styles.checkboxInner, item.completed && { backgroundColor: c.tint }]}>
                 {item.completed && <Text style={styles.check}>✓</Text>}
               </View>
-            </Pressable>
+            </View>
             <Text
               style={[
                 styles.taskTitle,
@@ -89,56 +91,64 @@ export function TaskList({ tasks, loading, onToggle, onDelete, onAdd }: TaskList
             >
               {item.title}
             </Text>
-            <Pressable onPress={() => onDelete(item.id)} hitSlop={8}>
-              <Text style={[styles.delete, { color: c.tabIconDefault }]}>✕</Text>
+            <Pressable onPress={() => onDelete(item.id)} hitSlop={8} style={styles.deleteWrap}>
+              <Text style={[styles.delete, { color: c.textSecondary }]}>✕</Text>
             </Pressable>
-          </View>
+          </Pressable>
         )}
         ListEmptyComponent={
-          <Text style={[styles.empty, { color: c.tabIconDefault }]}>No tasks for this day</Text>
+          <Text style={[styles.empty, { color: c.textSecondary }]}>No tasks for this day</Text>
         }
       />
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
   centered: { padding: 24, alignItems: 'center' },
-  addRow: { flexDirection: 'row', gap: 8, marginBottom: 12 },
+  addRow: { flexDirection: 'row', gap: 10, marginBottom: 12 },
   input: {
     flex: 1,
     borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
     fontSize: 16,
   },
   addBtn: {
     justifyContent: 'center',
-    paddingHorizontal: 16,
-    borderRadius: 8,
+    paddingHorizontal: 18,
+    borderRadius: 12,
   },
-  addBtnText: { color: '#fff', fontWeight: '600' },
+  addBtnText: { color: '#fff', fontWeight: '600', fontSize: 15 },
   taskRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 10,
-    borderBottomWidth: 1,
+    paddingVertical: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: 'rgba(128,128,128,0.2)',
   },
-  checkbox: { marginRight: 10 },
-  checkboxInner: {
-    width: 22,
-    height: 22,
+  checkboxOuter: {
+    width: 24,
+    height: 24,
+    borderRadius: 7,
     borderWidth: 2,
-    borderColor: '#94a3b8',
-    borderRadius: 6,
+    marginRight: 12,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  check: { color: '#fff', fontSize: 14, fontWeight: 'bold' },
+  checkboxInner: {
+    width: 16,
+    height: 16,
+    borderRadius: 4,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  check: { color: '#fff', fontSize: 11, fontWeight: '700' },
   taskTitle: { flex: 1, fontSize: 16 },
-  taskTitleDone: { textDecorationLine: 'line-through', opacity: 0.7 },
-  delete: { fontSize: 18, padding: 4 },
-  empty: { paddingVertical: 16, textAlign: 'center' },
+  taskTitleDone: { textDecorationLine: 'line-through', opacity: 0.6 },
+  deleteWrap: { padding: 6 },
+  delete: { fontSize: 16 },
+  empty: { paddingVertical: 20, textAlign: 'center', fontSize: 15 },
 });

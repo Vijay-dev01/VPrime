@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import { Link, useRouter } from 'expo-router';
 import { useAuth } from '@/lib/auth-context';
 import { supabase } from '@/lib/supabase';
+import { Card } from '@/components/Card';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 
@@ -56,47 +57,52 @@ export default function SignupScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       style={[styles.container, { backgroundColor: c.background }]}
     >
-      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={styles.box}>
-          <Text style={[styles.title, { color: c.text }]}>Create account</Text>
-          {error ? (
-            <View style={[styles.errorBox, { backgroundColor: '#fef2f2', borderColor: '#fecaca' }]}>
-              <Text style={styles.errorText}>{error}</Text>
-            </View>
-          ) : null}
-          {success ? (
-            <View style={[styles.successBox, { backgroundColor: '#f0fdf4', borderColor: '#bbf7d0' }]}>
-              <Text style={styles.successText}>{success}</Text>
-            </View>
-          ) : null}
-          <TextInput
-            style={[styles.input, { color: c.text, borderColor: c.border, backgroundColor: c.card }]}
-            placeholder="Email"
-            placeholderTextColor={c.tabIconDefault}
-            value={email}
-            onChangeText={(t) => { setEmail(t); setError(''); }}
-            autoCapitalize="none"
-            keyboardType="email-address"
-            editable={!loading}
-          />
-          <TextInput
-            style={[styles.input, { color: c.text, borderColor: c.border, backgroundColor: c.card }]}
-            placeholder="Password (min 6)"
-            placeholderTextColor={c.tabIconDefault}
-            value={password}
-            onChangeText={(t) => { setPassword(t); setError(''); }}
-            secureTextEntry
-            editable={!loading}
-          />
-          <Pressable
-            style={[styles.button, { backgroundColor: c.tint }]}
-            onPress={handleSignup}
-            disabled={loading}
-          >
-            <Text style={styles.buttonText}>{loading ? '...' : 'Sign up'}</Text>
-          </Pressable>
+          <View style={styles.logoBlock}>
+            <Text style={[styles.title, { color: c.text }]}>Create account</Text>
+            <Text style={[styles.subtitle, { color: c.textSecondary }]}>Start tracking your habits</Text>
+          </View>
+          <Card style={styles.card}>
+            {error ? (
+              <View style={[styles.errorBox, { backgroundColor: c.errorBg, borderColor: c.error }]}>
+                <Text style={[styles.errorText, { color: c.error }]}>{error}</Text>
+              </View>
+            ) : null}
+            {success ? (
+              <View style={[styles.successBox, { backgroundColor: c.successBg, borderColor: c.success }]}>
+                <Text style={[styles.successText, { color: c.success }]}>{success}</Text>
+              </View>
+            ) : null}
+            <TextInput
+              style={[styles.input, { color: c.text, borderColor: c.border, backgroundColor: c.background }]}
+              placeholder="Email"
+              placeholderTextColor={c.textSecondary}
+              value={email}
+              onChangeText={(t) => { setEmail(t); setError(''); }}
+              autoCapitalize="none"
+              keyboardType="email-address"
+              editable={!loading}
+            />
+            <TextInput
+              style={[styles.input, { color: c.text, borderColor: c.border, backgroundColor: c.background }]}
+              placeholder="Password (min 6 characters)"
+              placeholderTextColor={c.textSecondary}
+              value={password}
+              onChangeText={(t) => { setPassword(t); setError(''); }}
+              secureTextEntry
+              editable={!loading}
+            />
+            <Pressable
+              style={({ pressed }) => [styles.button, { backgroundColor: c.tint }, pressed && styles.buttonPressed]}
+              onPress={handleSignup}
+              disabled={loading}
+            >
+              <Text style={styles.buttonText}>{loading ? 'Creating account...' : 'Sign up'}</Text>
+            </Pressable>
+          </Card>
           <Link href="/login" asChild>
-            <Pressable>
+            <Pressable style={({ pressed }) => [pressed && { opacity: 0.8 }]}>
               <Text style={[styles.link, { color: c.tint }]}>Already have an account? Sign in</Text>
             </Pressable>
           </Link>
@@ -108,38 +114,41 @@ export default function SignupScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  scrollContent: { flexGrow: 1, justifyContent: 'center', padding: 24 },
-  box: { maxWidth: 400, width: '100%', alignSelf: 'center' },
-  title: { fontSize: 24, fontWeight: '700', textAlign: 'center', marginBottom: 24 },
+  scrollContent: { flexGrow: 1, justifyContent: 'center', padding: 24, paddingVertical: 40 },
+  box: { maxWidth: 380, width: '100%', alignSelf: 'center' },
+  logoBlock: { alignItems: 'center', marginBottom: 28 },
+  title: { fontSize: 28, fontWeight: '800', letterSpacing: -0.5 },
+  subtitle: { fontSize: 16, marginTop: 6 },
+  card: { marginBottom: 24 },
   errorBox: {
     padding: 12,
-    borderRadius: 8,
+    borderRadius: 12,
     borderWidth: 1,
     marginBottom: 16,
   },
-  errorText: { color: '#b91c1c', fontSize: 14 },
+  errorText: { fontSize: 14 },
   successBox: {
     padding: 12,
-    borderRadius: 8,
+    borderRadius: 12,
     borderWidth: 1,
     marginBottom: 16,
   },
-  successText: { color: '#15803d', fontSize: 14 },
+  successText: { fontSize: 14 },
   input: {
     borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
     fontSize: 16,
-    marginBottom: 12,
+    marginBottom: 14,
   },
   button: {
-    paddingVertical: 14,
-    borderRadius: 8,
+    paddingVertical: 16,
+    borderRadius: 12,
     alignItems: 'center',
     marginTop: 8,
-    marginBottom: 16,
   },
-  buttonText: { color: '#fff', fontSize: 16, fontWeight: '600' },
-  link: { textAlign: 'center', fontSize: 14 },
+  buttonPressed: { opacity: 0.9 },
+  buttonText: { color: '#fff', fontSize: 17, fontWeight: '600' },
+  link: { textAlign: 'center', fontSize: 15, fontWeight: '500' },
 });

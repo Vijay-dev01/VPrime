@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import { Link, useRouter } from 'expo-router';
 import { useAuth } from '@/lib/auth-context';
 import { supabase } from '@/lib/supabase';
+import { Card } from '@/components/Card';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 
@@ -49,44 +50,48 @@ export default function LoginScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       style={[styles.container, { backgroundColor: c.background }]}
     >
-      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={styles.box}>
-          <Text style={[styles.title, { color: c.text }]}>VPrime</Text>
-          <Text style={[styles.subtitle, { color: c.tabIconDefault }]}>Sign in</Text>
-          {error ? (
-            <View style={[styles.errorBox, { backgroundColor: '#fef2f2', borderColor: '#fecaca' }]}>
-              <Text style={styles.errorText}>{error}</Text>
-            </View>
-          ) : null}
-          <TextInput
-            style={[styles.input, { color: c.text, borderColor: c.border, backgroundColor: c.card }]}
-            placeholder="Email"
-            placeholderTextColor={c.tabIconDefault}
-            value={email}
-            onChangeText={(t) => { setEmail(t); setError(''); }}
-            autoCapitalize="none"
-            keyboardType="email-address"
-            editable={!loading}
-          />
-          <TextInput
-            style={[styles.input, { color: c.text, borderColor: c.border, backgroundColor: c.card }]}
-            placeholder="Password"
-            placeholderTextColor={c.tabIconDefault}
-            value={password}
-            onChangeText={(t) => { setPassword(t); setError(''); }}
-            secureTextEntry
-            editable={!loading}
-          />
-          <Pressable
-            style={[styles.button, { backgroundColor: c.tint }]}
-            onPress={handleLogin}
-            disabled={loading}
-          >
-            <Text style={styles.buttonText}>{loading ? '...' : 'Sign in'}</Text>
-          </Pressable>
+          <View style={styles.logoBlock}>
+            <Text style={[styles.title, { color: c.text }]}>VPrime</Text>
+            <Text style={[styles.subtitle, { color: c.textSecondary }]}>Sign in to continue</Text>
+          </View>
+          <Card style={styles.card}>
+            {error ? (
+              <View style={[styles.errorBox, { backgroundColor: c.errorBg, borderColor: c.error }]}>
+                <Text style={[styles.errorText, { color: c.error }]}>{error}</Text>
+              </View>
+            ) : null}
+            <TextInput
+              style={[styles.input, { color: c.text, borderColor: c.border, backgroundColor: c.background }]}
+              placeholder="Email"
+              placeholderTextColor={c.textSecondary}
+              value={email}
+              onChangeText={(t) => { setEmail(t); setError(''); }}
+              autoCapitalize="none"
+              keyboardType="email-address"
+              editable={!loading}
+            />
+            <TextInput
+              style={[styles.input, { color: c.text, borderColor: c.border, backgroundColor: c.background }]}
+              placeholder="Password"
+              placeholderTextColor={c.textSecondary}
+              value={password}
+              onChangeText={(t) => { setPassword(t); setError(''); }}
+              secureTextEntry
+              editable={!loading}
+            />
+            <Pressable
+              style={({ pressed }) => [styles.button, { backgroundColor: c.tint }, pressed && styles.buttonPressed]}
+              onPress={handleLogin}
+              disabled={loading}
+            >
+              <Text style={styles.buttonText}>{loading ? 'Signing in...' : 'Sign in'}</Text>
+            </Pressable>
+          </Card>
           <Link href="/signup" asChild>
-            <Pressable>
-              <Text style={[styles.link, { color: c.tint }]}>Create account</Text>
+            <Pressable style={({ pressed }) => [pressed && { opacity: 0.8 }]}>
+              <Text style={[styles.link, { color: c.tint }]}>Create an account</Text>
             </Pressable>
           </Link>
         </View>
@@ -97,32 +102,34 @@ export default function LoginScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  scrollContent: { flexGrow: 1, justifyContent: 'center', padding: 24 },
-  box: { maxWidth: 400, width: '100%', alignSelf: 'center' },
-  title: { fontSize: 28, fontWeight: '700', textAlign: 'center', marginBottom: 8 },
-  subtitle: { fontSize: 16, textAlign: 'center', marginBottom: 24 },
+  scrollContent: { flexGrow: 1, justifyContent: 'center', padding: 24, paddingVertical: 40 },
+  box: { maxWidth: 380, width: '100%', alignSelf: 'center' },
+  logoBlock: { alignItems: 'center', marginBottom: 28 },
+  title: { fontSize: 32, fontWeight: '800', letterSpacing: -0.5 },
+  subtitle: { fontSize: 16, marginTop: 6 },
+  card: { marginBottom: 24 },
   errorBox: {
     padding: 12,
-    borderRadius: 8,
+    borderRadius: 12,
     borderWidth: 1,
     marginBottom: 16,
   },
-  errorText: { color: '#b91c1c', fontSize: 14 },
+  errorText: { fontSize: 14 },
   input: {
     borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
     fontSize: 16,
-    marginBottom: 12,
+    marginBottom: 14,
   },
   button: {
-    paddingVertical: 14,
-    borderRadius: 8,
+    paddingVertical: 16,
+    borderRadius: 12,
     alignItems: 'center',
     marginTop: 8,
-    marginBottom: 16,
   },
-  buttonText: { color: '#fff', fontSize: 16, fontWeight: '600' },
-  link: { textAlign: 'center', fontSize: 14 },
+  buttonPressed: { opacity: 0.9 },
+  buttonText: { color: '#fff', fontSize: 17, fontWeight: '600' },
+  link: { textAlign: 'center', fontSize: 15, fontWeight: '500' },
 });

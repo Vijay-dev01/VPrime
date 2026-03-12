@@ -18,6 +18,12 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: Colors[colorScheme].tint,
+        tabBarInactiveTintColor: Colors[colorScheme].tabIconDefault,
+        tabBarStyle: {
+          backgroundColor: Colors[colorScheme].tabBarBg,
+          borderTopColor: Colors[colorScheme].border,
+          borderTopWidth: 1,
+        },
         headerShown: useClientOnlyValue(false, true),
       }}>
       <Tabs.Screen

@@ -9,6 +9,7 @@ import { HabitRow } from '@/components/habit-row';
 import { ProgressDonut } from '@/components/progress-donut';
 import { TaskList } from '@/components/task-list';
 import { WeeklyChart, type DayDatum } from '@/components/weekly-chart';
+import { Card } from '@/components/Card';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 
@@ -67,30 +68,36 @@ export default function TodayScreen() {
   }, [today]);
 
   return (
-    <ScrollView style={[styles.container, { backgroundColor: c.background }]} contentContainerStyle={styles.content}>
+    <ScrollView style={[styles.container, { backgroundColor: c.background }]} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <Text style={[styles.greeting, { color: c.textSecondary }]}>Today</Text>
       <Text style={[styles.dateTitle, { color: c.text }]}>{dateLabel}</Text>
 
-      <View style={[styles.progressSection, { backgroundColor: c.card, borderColor: c.border }]}>
-        <ProgressDonut percent={percent} size={100} showLabel />
-        <View style={styles.progressMeta}>
-          <Text style={[styles.progressLabel, { color: c.tabIconDefault }]}>Today</Text>
-          <Text style={[styles.progressCount, { color: c.text }]}>
-            {completedToday} / {habits.length} habits
-          </Text>
+      <Card style={styles.progressCard}>
+        <View style={styles.progressRow}>
+          <ProgressDonut percent={percent} size={104} showLabel />
+          <View style={styles.progressMeta}>
+            <Text style={[styles.progressLabel, { color: c.textSecondary }]}>Daily progress</Text>
+            <Text style={[styles.progressCount, { color: c.text }]}>
+              {completedToday} of {habits.length} habits done
+            </Text>
+          </View>
         </View>
-      </View>
+      </Card>
 
       {weekChartData.length > 0 && (
-        <View style={styles.chartSection}>
-          <WeeklyChart data={weekChartData} title="This week" height={140} />
-        </View>
+        <Card style={styles.chartCard}>
+          <Text style={[styles.chartTitle, { color: c.text }]}>This week</Text>
+          <WeeklyChart data={weekChartData} height={140} />
+        </Card>
       )}
 
       <Text style={[styles.sectionTitle, { color: c.text }]}>Habits</Text>
       {habitsLoading || compLoading ? (
-        <Text style={[styles.muted, { color: c.tabIconDefault }]}>Loading...</Text>
+        <Text style={[styles.muted, { color: c.textSecondary }]}>Loading...</Text>
       ) : habits.length === 0 ? (
-        <Text style={[styles.muted, { color: c.tabIconDefault }]}>Add habits in Settings</Text>
+        <Card>
+          <Text style={[styles.muted, { color: c.textSecondary }]}>Add habits in Settings to get started.</Text>
+        </Card>
       ) : (
         habits.map((habit) => (
           <HabitRow
@@ -116,20 +123,19 @@ export default function TodayScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { padding: 16, paddingBottom: 32 },
-  dateTitle: { fontSize: 18, fontWeight: '600', marginBottom: 16 },
-  progressSection: {
+  content: { padding: 20, paddingBottom: 40 },
+  greeting: { fontSize: 14, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 4 },
+  dateTitle: { fontSize: 26, fontWeight: '700', letterSpacing: -0.5, marginBottom: 20 },
+  progressCard: { marginBottom: 16 },
+  progressRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    marginBottom: 16,
   },
-  progressMeta: { marginLeft: 16 },
-  progressLabel: { fontSize: 12 },
-  progressCount: { fontSize: 16, fontWeight: '600' },
-  chartSection: { marginBottom: 20 },
-  sectionTitle: { fontSize: 18, fontWeight: '600', marginBottom: 10 },
-  muted: { fontSize: 14, marginBottom: 12 },
+  progressMeta: { marginLeft: 20 },
+  progressLabel: { fontSize: 13, fontWeight: '500' },
+  progressCount: { fontSize: 17, fontWeight: '600' },
+  chartCard: { marginBottom: 24 },
+  chartTitle: { fontSize: 16, fontWeight: '600', marginBottom: 12 },
+  sectionTitle: { fontSize: 18, fontWeight: '700', marginBottom: 12, marginTop: 8 },
+  muted: { fontSize: 15 },
 });
